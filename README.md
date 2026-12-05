@@ -17,3 +17,9 @@ Download `F-15EX-export.zip` from [GitHub Releases](https://github.com/VTEC-EK9/
 Each folder under `exports/` contains the compressed source OBJ, material-slot metadata in `export.json`, the original bone hierarchy in `skeleton.json`, motion data in `*_anim.bin` and `*_animtree.bin`, and the decoded source textures. The `receipt.json` files record the source export hashes.
 
 The OBJ materials reference `render-textures/` for surface maps. The Blender file also includes detail normals, glass, and static illumination. Cockpit displays that are generated in-game are shown unpowered.
+
+## Screenshots
+
+![Textured F-15EX exterior in Blender](screenshots/exterior.png)
+
+![F-15EX tandem cockpit in Blender](screenshots/cockpit.png)
