@@ -18,6 +18,10 @@ Each folder under `exports/` contains the compressed source OBJ, material-slot m
 
 The OBJ materials reference `render-textures/` for surface maps. The Blender file also includes detail normals, glass, and static illumination. Cockpit displays that are generated in-game are shown unpowered.
 
+## WT Aircraft Exporter
+
+[Download the Windows installer](https://github.com/VTEC-EK9/f-15ex_ac8/releases/tag/wt-exporter-v1.0.0) or [view the setup instructions](tools/wt-aircraft-exporter/README.md). The tool exports the exterior and cockpit as textured OBJ files and can open both in Blender.
+
 ## Screenshots
 
 ![Textured F-15EX exterior in Blender](screenshots/exterior.png)

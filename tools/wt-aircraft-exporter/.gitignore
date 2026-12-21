@@ -1,0 +1,6 @@
+runtime/
+.venv/
+catalogue/
+imports/
+__pycache__/
+*.pyc
