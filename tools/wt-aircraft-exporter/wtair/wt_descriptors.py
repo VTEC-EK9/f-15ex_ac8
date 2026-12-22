@@ -6,6 +6,7 @@ import sys
 from .wt_source import scoped_path, write_json
 from .runtime import dependency
 from . import decoder
+from .oodle import OodleUnavailable
 
 
 def main(job_path):
@@ -23,7 +24,11 @@ def main(job_path):
             result[domain]=dict(materials=materials,required_textures=sorted({
                 n.lower().rstrip('*') for m in materials for n in m['textures'] if n}))
         write_json(output/'descriptors.json',result)
-    decoder.main([str(source),str(dependency("oodle")),str(dependency("node")),str(output)],parser_source=dependency("parser"),resource_export=extract)
+    decoder.main([str(source),str(dependency("oodle", required=False)),str(dependency("node")),str(output)],parser_source=dependency("parser"),resource_export=extract)
 
 
-if __name__=='__main__':main(sys.argv[1])
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1])
+    except OodleUnavailable as error:
+        sys.exit(f"Error: {error}")

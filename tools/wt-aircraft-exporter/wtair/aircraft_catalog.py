@@ -8,7 +8,8 @@ import re
 
 from .wt_source import catalogue, digest, recover, write_json
 from .definitions import Definitions, many
-from .runtime import ROOT, dependency
+from .runtime import dependency
+from .source_steps import run_tool
 from .yup import read_yup
 
 
@@ -95,9 +96,8 @@ def prepare_profile(root, unit, local_roots=(), progress=lambda message:None):
     out=root/'selections'/unit;out.mkdir(parents=True,exist_ok=True)
     job=out/'descriptor-job.json'; write_json(job,dict(source=str(source),output=str(out),models=models))
     progress('Reading source material dependencies')
-    with (out/'descriptor.log').open('w') as log:
-        subprocess.run([sys.executable,'-B','-m','wtair.wt_descriptors',str(job)],
-                       cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=120)
+    run_tool([sys.executable, '-B', '-m', 'wtair.wt_descriptors', str(job)],
+             out/'descriptor.log', timeout=120)
     metadata=json.loads((out/'descriptors.json').read_text()); wanted=set().union(
         *(set(d['required_textures']) for d in metadata.values()))
     headers=[('content/base/res/grp_hdr.vromfs.bin',None),

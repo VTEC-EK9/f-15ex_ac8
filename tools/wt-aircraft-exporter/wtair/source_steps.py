@@ -78,11 +78,11 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def run_tool(command, log, env=None):
+def run_tool(command, log, env=None, timeout=None):
     log.parent.mkdir(parents=True, exist_ok=True)
     print(f"Running {Path(command[0]).name}, log {log.name}", flush=True)
     with log.open("wb") as stream:
-        proc = subprocess.run([str(part) for part in command], stdout=stream, stderr=subprocess.STDOUT, env=env, cwd=ROOT)
+        proc = subprocess.run([str(part) for part in command], stdout=stream, stderr=subprocess.STDOUT, env=env, cwd=ROOT, timeout=timeout)
     if proc.returncode:
         lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
         errors = [line for line in lines if "Error:" in line or "Exception" in line]
@@ -97,7 +97,17 @@ def tree_hashes(root):
 
 def checked_receipt(directory, inputs):
     receipt = read_json(directory / "receipt.json")
-    if receipt["inputs"] != inputs or receipt["files"] != tree_hashes(directory):
+    old = receipt["inputs"]
+    # Versions 1.0.0 and 1.0.1 produced the same mesh output with eager Oodle loading.
+    compatible_pairs = {
+        ("f246adfa9cd97b24a790b4316600827c2e2bebf871778a795518a54a33aa8ed0",
+         "7d239f9f619b73610ee9e33377e98ab8aca746d02952a41b2ba8a47f6dcd1c33"),
+        ("bf90e6ca125aea436b24d4d3199388b4edc58941d5629ab4d708551cdf7e98fb",
+         "420922f937e6751f1d8f5fb514c1b4083945e554c714c0db0a0f53850ccb0320"),
+    }
+    if (old.get("exporter"), old.get("decoder")) in compatible_pairs:
+        old = {**old, **{k: inputs[k] for k in ("exporter", "decoder", "oodle_loader")}}
+    if old != inputs or receipt["files"] != tree_hashes(directory):
         raise ValueError(f"Stale or modified outputs in {directory}. Use a fresh work directory.")
     return receipt
 
@@ -115,7 +125,8 @@ def export_step(args, profile, profile_sha):
     decoder = ROOT / "wtair" / "wt_export.py"
     inputs = {"recovery": digest(source / "recovery.json"), "exporter": digest(decoder),
               'texture_contract': digest(decoder.with_name('texture_contract.py')),
-              'decoder': digest(decoder.with_name('decoder.py'))}
+              'decoder': digest(decoder.with_name('decoder.py')),
+              'oodle_loader': digest(decoder.with_name('oodle.py'))}
     for kind, model in profile["models"].items():
         target = scoped_path(exports, kind)
         if target.exists():

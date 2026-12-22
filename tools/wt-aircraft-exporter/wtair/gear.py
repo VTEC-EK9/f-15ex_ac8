@@ -6,6 +6,7 @@ import subprocess
 import numpy as np
 
 from .motion_math import source_world
+from .oodle import OodleUnavailable
 from .wt_motion import decode
 
 
@@ -43,5 +44,7 @@ def gear_down(source, cache, report):
             if not np.allclose(matrix, np.eye(4), atol=1e-4):
                 transforms[name] = matrix
         return transforms, 'Gear-down pose from WT animation'
+    except OodleUnavailable:
+        return {}, 'Using source pose because landing-gear motion requires Oodle'
     except (ValueError, KeyError, OSError, subprocess.SubprocessError, np.linalg.LinAlgError) as error:
         return {}, f'Using source pose because gear decoding failed ({error})'

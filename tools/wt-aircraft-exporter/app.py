@@ -9,6 +9,7 @@ import sys
 from wtair import catalogue_update, preview, source_steps
 from wtair.aircraft_catalog import prepare_profile
 from wtair.runtime import ROOT, dependency
+from wtair.oodle import OodleUnavailable, open_decoder
 from wtair.wt_source import write_json
 
 CATALOGUE = ROOT / 'catalogue'
@@ -93,11 +94,19 @@ def main():
     elif args.command == 'blender':
         build_blend(args.work.resolve())
     else:
-        for name in ('extractor', 'node', 'parser', 'oodle', 'blender', 'sampler'):
+        for name in ('extractor', 'node', 'parser', 'blender', 'sampler'):
             dependency(name)
-        import ctypes
         import tkinter
-        getattr(ctypes.CDLL(str(dependency('oodle'))), 'OodleLZ_Decompress')
+        codec = dependency('oodle', required=False)
+        if codec.is_file():
+            try:
+                open_decoder(codec)
+            except OodleUnavailable:
+                print('Optional Oodle DLL could not load. Assets using Oodle will need a compatible DLL.')
+            else:
+                print('Optional Oodle DLL is available.')
+        else:
+            print('Optional Oodle DLL is absent. Assets using other compression formats can be exported.')
         subprocess.run([str(dependency('node')), '-e', 'if(typeof require("node:zlib").zstdDecompressSync!=="function")process.exit(1)'], check=True)
         print('Exporter dependencies are ready.')
 

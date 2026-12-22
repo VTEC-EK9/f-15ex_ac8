@@ -20,7 +20,7 @@ The OBJ materials reference `render-textures/` for surface maps. The Blender fil
 
 ## WT Aircraft Exporter
 
-[Download the Windows installer](https://github.com/VTEC-EK9/f-15ex_ac8/releases/tag/wt-exporter-v1.0.1) or [view the setup instructions](tools/wt-aircraft-exporter/README.md). The tool exports the exterior and cockpit as textured OBJ files and can open both in Blender.
+[Download the Windows installer](https://github.com/VTEC-EK9/f-15ex_ac8/releases/tag/wt-exporter-v1.0.2) or [view the setup instructions](tools/wt-aircraft-exporter/README.md). The tool exports the exterior and cockpit as textured OBJ files and can open both in Blender.
 
 ## Screenshots
 

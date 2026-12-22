@@ -1,11 +1,11 @@
 """Decode a WT export's controller graph and ACL tracks without aircraft names."""
-import ctypes
 import json
 import struct
 import subprocess
 from pathlib import Path
 from .wt_source import digest, write_json
 from .runtime import dependency
+from .oodle import decompress as decompress_oodle, open_decoder
 
 
 def graph(raw):
@@ -43,7 +43,8 @@ def decode(source, output):
         raise ValueError('Need both WT anim and animtree resources')
     inputs = {k:digest(p) for k,p in files.items()}
     sampler = dependency('sampler')
-    dll_path = dependency('oodle')
+    dll_path = dependency('oodle', required=False)
+    open_decoder(dll_path)
     inputs.update(sampler=digest(sampler), decoder=digest(Path(__file__)), oodle=digest(dll_path))
     receipt = output/'receipt.json'
     if receipt.exists():
@@ -57,15 +58,7 @@ def decode(source, output):
     if block >> 30 != 2 or size > 128*1024*1024:
         raise ValueError('Unsupported WT animation compression')
     data = raw[8:4+(block&0x3fffffff)]
-    dll = ctypes.CDLL(str(dll_path)); fn = dll.OodleLZ_Decompress
-    fn.restype = ctypes.c_ssize_t
-    fn.argtypes = [ctypes.c_void_p,ctypes.c_size_t,ctypes.c_void_p,ctypes.c_size_t,
-        ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_void_p,ctypes.c_size_t,
-        ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_size_t,ctypes.c_int]
-    dest = ctypes.create_string_buffer(size)
-    if fn(data,len(data),dest,size,1,1,0,None,0,None,None,None,0,3) != size:
-        raise ValueError('WT animation decompression failed')
-    a2d = dest.raw
+    a2d = decompress_oodle(data, size, dll_path)
     if a2d[:4] != b'ANIM': raise ValueError('Not an ANIM resource')
     length = struct.unpack_from('<I', a2d,12)[0]; b = a2d[16:16+length]; dd = a2d[16+length:]
     channels = []; tracks = set()

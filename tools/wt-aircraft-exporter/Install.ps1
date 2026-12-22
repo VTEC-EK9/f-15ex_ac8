@@ -138,7 +138,7 @@ if ($OodleDll) {
 } elseif (!(Test-Path -LiteralPath $codec -PathType Leaf) -or !(Test-Oodle $codec)) {
     $OodleDll = Find-Oodle
     if (!$OodleDll) {
-        throw 'No compatible Oodle DLL was found. Install Unreal Engine 5.4 through Epic Games Launcher, then run setup again. See README.md for the file path and -OodleDll.'
+        Write-Host 'Continuing without optional Oodle support. See README.md if an asset requires it.'
     }
 }
 if ($OodleDll -and $OodleDll -ne $codec) {

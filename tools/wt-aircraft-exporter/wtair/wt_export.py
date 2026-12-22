@@ -11,6 +11,7 @@ import sys
 from .wt_source import digest, scoped_path, write_json
 from .runtime import dependency
 from . import decoder
+from .oodle import OodleUnavailable
 
 
 def export_model(source, output, spec):
@@ -86,7 +87,7 @@ def export_model(source, output, spec):
         print(f"{resource}: {faces:,} faces, {len(nodes)} nodes, {len(textures['decoded'])} textures",
               flush=True)
 
-    decoder.main([str(source), str(dependency("oodle")), str(dependency("node")), str(output)],
+    decoder.main([str(source), str(dependency("oodle", required=False)), str(dependency("node")), str(output)],
                  parser_source=dependency("parser"), resource_export=run)
 
 
@@ -169,4 +170,7 @@ def export_motion(source, output, spec, archive):
 
 if __name__ == "__main__":
     spec_path, source, output = map(Path, sys.argv[1:])
-    export_model(source, output, json.loads(spec_path.read_text(encoding="utf-8")))
+    try:
+        export_model(source, output, json.loads(spec_path.read_text(encoding="utf-8")))
+    except OodleUnavailable as error:
+        sys.exit(f"Error: {error}")

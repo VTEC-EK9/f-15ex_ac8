@@ -1,12 +1,10 @@
 """Read War Thunder resources with the pinned Dagor Asset Explorer parser.
 
-The upstream parser's bundled DLLs are never loaded. Compression uses the
-already-owned retoc Oodle DLL and the bundled Node zstd implementation. A missing
-compression mode fails explicitly. Geometry decoding stays in the pinned parser.
+The upstream parser's bundled DLLs are never loaded. Node supplies Zstandard.
+The optional Oodle DLL is loaded only for Oodle-compressed data.
 """
 from pathlib import Path
 import argparse
-import ctypes
 import hashlib
 import json
 import lzma
@@ -16,6 +14,8 @@ import subprocess
 import sys
 import types
 import zlib
+
+from .oodle import decompress as decompress_oodle
 
 
 def main(argv=None, *, parser_source=None, resource_export=None):
@@ -43,14 +43,6 @@ def main(argv=None, *, parser_source=None, resource_export=None):
     sys.modules["PyQt5.QtWidgets"] = QtWidgets
     from util.fileread import BinFile, readEx, readByte
 
-    library = ctypes.CDLL(str(args.oodle))
-    decode = library.OodleLZ_Decompress
-    decode.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p,
-                       ctypes.c_size_t, ctypes.c_int, ctypes.c_int, ctypes.c_int,
-                       ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p,
-                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
-                       ctypes.c_int]
-    decode.restype = ctypes.c_ssize_t
     decompress_calls = []
 
     def oodle(data, size=None, maxOriginalSize=None):
@@ -58,15 +50,9 @@ def main(argv=None, *, parser_source=None, resource_export=None):
         if size is None:
             size = struct.unpack_from("<I", data)[0]
             data = data[4:]
-        if not 0 < size < 256 * 1024 * 1024:
-            raise ValueError(("Invalid decompressed size", size))
-        dest = ctypes.create_string_buffer(size)
-        count = decode(data, len(data), dest, size, 1, 1, 0, None, 0,
-                       None, None, None, 0, 3)
-        if count != size:
-            raise ValueError(("Oodle size mismatch", count, size))
+        result = decompress_oodle(data, size, args.oodle)
         decompress_calls.append({"method": "oodle", "input": len(data), "output": size})
-        return dest.raw
+        return result
 
     def zstd(data, size=None, maxOriginalSize=None):
         size = size if size is not None else maxOriginalSize
