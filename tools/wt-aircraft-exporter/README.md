@@ -4,13 +4,13 @@ Export a War Thunder aircraft exterior and its detailed cockpit to textured OBJ 
 
 ## Install
 
-Download and extract the Windows setup archive from [GitHub Releases](https://github.com/VTEC-EK9/f-15ex_ac8/releases/tag/wt-exporter-v1.0.2). Double-click `Install.cmd`. The default install folder is `%LOCALAPPDATA%\WTAircraftExporter`.
+Download and extract the Windows setup archive from [GitHub Releases](https://github.com/VTEC-EK9/f-15ex_ac8/releases/tag/wt-exporter-v1.0.3). Double-click `Install.cmd`. The default install folder is `%LOCALAPPDATA%\WTAircraftExporter`.
 
 Setup installs its Python environment and fetches the pinned Node runtime, Dagor Asset Explorer parser, WT extractor and a portable Blender when needed. It can reuse an existing Blender 4.5 or newer.
 
 ### Optional Oodle support
 
-You can install and export aircraft without Unreal Engine. For an aircraft whose mesh, textures, or other required assets use Oodle compression, the exporter asks for the x64 file `oo2core_9_win64.dll`. Setup checks for a compatible copy in local Unreal Engine and selected game installations. The Windows build of **Unreal Engine 5.4** from the Epic Games Launcher is one verified source if you need the DLL. In the launcher, go to **Unreal Engine â†’ Library**, add a 5.4 engine version, and install it. [Epic's installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine)
+You can install and export aircraft without Unreal Engine. For an aircraft whose mesh, textures, or other required assets use Oodle compression, the exporter asks for the x64 file `oo2core_9_win64.dll`. Setup checks for a compatible copy in local Unreal Engine and selected game installations. The Windows build of **Unreal Engine 5.4** from the Epic Games Launcher is one verified source if you need the DLL. In the launcher, go to **Unreal Engine Ã¢â€ â€™ Library**, add a 5.4 engine version, and install it. [Epic's installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine)
 
 With the default engine location, the file is here.
 

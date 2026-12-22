@@ -88,7 +88,7 @@ def prepare_profile(root, unit, local_roots=(), progress=lambda message:None):
     recover(pin,rows,source,[Path(p) for p in local_roots])
     definitions=Definitions(root/'config/aces.vromfs.bin_u',source/'aces.vromfs.bin',
         dependency('extractor'))
-    unit_data=definitions.read('gamedata/flightmodels/'+unit+'.blk')
+    unit_data=definitions.read_aircraft(unit)
     if unit_data.get('model')!=unit:
         raise ValueError('Selected resource differs from the unit model; an explicit variant is required')
     controlled_nodes=conditional_nodes(unit_data)
