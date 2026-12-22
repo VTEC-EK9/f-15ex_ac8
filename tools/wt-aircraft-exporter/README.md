@@ -4,12 +4,24 @@ Export a War Thunder aircraft exterior and its detailed cockpit to textured OBJ 
 
 ## Install
 
-Download and extract the Windows setup archive from [GitHub Releases](https://github.com/VTEC-EK9/f-15ex_ac8/releases/tag/wt-exporter-v1.0.0). Double-click `Install.cmd`. The default install folder is `%LOCALAPPDATA%\WTAircraftExporter`.
+Download and extract the Windows setup archive from [GitHub Releases](https://github.com/VTEC-EK9/f-15ex_ac8/releases/tag/wt-exporter-v1.0.1). Double-click `Install.cmd`. The default install folder is `%LOCALAPPDATA%\WTAircraftExporter`.
 
-Setup installs its Python environment and fetches the pinned Node runtime, Dagor Asset Explorer parser, WT extractor and a portable Blender when needed. It can reuse an existing Blender 4.5 or newer. The Oodle codec comes from a compatible local installation. Setup searches common Steam, War Thunder and Unreal Engine locations. If setup needs the file location, run this from the extracted setup folder.
+Setup installs its Python environment and fetches the pinned Node runtime, Dagor Asset Explorer parser, WT extractor and a portable Blender when needed. It can reuse an existing Blender 4.5 or newer.
+
+### Getting the Oodle DLL
+
+Setup needs the x64 file `oo2core_9_win64.dll`. It checks for a compatible copy in local Unreal Engine and selected game installations. The Windows build of **Unreal Engine 5.4** from the Epic Games Launcher is a verified source. In the launcher, go to **Unreal Engine → Library**, add a 5.4 engine version, and install it. [Epic's installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine)
+
+With the default engine location, the file is here.
+
+```text
+C:\Program Files\Epic Games\UE_5.4\Engine\Binaries\DotNET\AutomationTool\oo2core_9_win64.dll
+```
+
+If setup does not find it automatically, open PowerShell in the extracted setup folder and supply the DLL path. Substitute your Unreal Engine install folder if you chose a custom location.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -OodleDll "D:\path\to\oo2core_9_win64.dll"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -OodleDll "C:\Program Files\Epic Games\UE_5.4\Engine\Binaries\DotNET\AutomationTool\oo2core_9_win64.dll"
 ```
 
 Use `-InstallDir` to choose another drive, or pass `-PythonExe` and `-BlenderExe` to reuse existing installations. Leave several GB free for setup and each aircraft's source and output.

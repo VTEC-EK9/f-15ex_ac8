@@ -82,22 +82,14 @@ function Find-Oodle {
         ForEach-Object FullName)
     foreach ($game in $games | Select-Object -Unique) {
         if (Test-Path -LiteralPath $game -PathType Container) {
-            $found = Get-ChildItem -LiteralPath $game -Recurse -File -Filter 'oo2core_9_win64.dll' -ErrorAction SilentlyContinue |
-                Select-Object -First 1
-            if ($found) { return $found.FullName }
+            $preferred = Join-Path $game 'Engine/Binaries/DotNET/AutomationTool/oo2core_9_win64.dll'
+            if ((Test-Path -LiteralPath $preferred -PathType Leaf) -and (Test-Oodle $preferred)) { return $preferred }
+            $candidates = Get-ChildItem -LiteralPath $game -Recurse -File -Filter 'oo2core_9_win64.dll' -ErrorAction SilentlyContinue
+            foreach ($candidate in $candidates) {
+                if ($candidate.FullName -ne $preferred -and (Test-Oodle $candidate.FullName)) { return $candidate.FullName }
+            }
         }
     }
-}
-
-$codec = Join-Path $runtime 'oo2core_9_win64.dll'
-if (!$OodleDll -and !(Test-Path -LiteralPath $codec)) { $OodleDll = Find-Oodle }
-if ($OodleDll) {
-    $OodleDll = (Resolve-Path -LiteralPath $OodleDll.Trim('"')).Path
-    if ((Split-Path -Leaf $OodleDll) -ine 'oo2core_9_win64.dll') { throw 'Select a copy of oo2core_9_win64.dll.' }
-    if ($OodleDll -ne $codec) { Copy-Item -LiteralPath $OodleDll -Destination $codec -Force }
-}
-if (!(Test-Path -LiteralPath $codec)) {
-    throw 'Oodle was not found. Run Install.ps1 -OodleDll "C:\path\to\oo2core_9_win64.dll" with a copy from your existing installation.'
 }
 
 if (!$PythonExe) {
@@ -122,6 +114,36 @@ if (!$PythonExe) {
 }
 & $PythonExe -c "import struct,sys,tkinter; assert sys.version_info[:2]==(3,11) and struct.calcsize('P')==8"
 if ($LASTEXITCODE -ne 0) { throw 'Use 64-bit Python 3.11 with Tcl/Tk installed.' }
+
+function Test-Oodle([string]$Path) {
+    $probe = @'
+import ctypes
+import sys
+
+try:
+    getattr(ctypes.CDLL(sys.argv[1]), 'OodleLZ_Decompress')
+except (AttributeError, OSError):
+    sys.exit(1)
+'@
+    & $PythonExe -I -c $probe $Path
+    return ($LASTEXITCODE -eq 0)
+}
+
+$codec = Join-Path $runtime 'oo2core_9_win64.dll'
+if ($OodleDll) {
+    $OodleDll = (Resolve-Path -LiteralPath $OodleDll.Trim('"')).Path
+    if ((Split-Path -Leaf $OodleDll) -ine 'oo2core_9_win64.dll' -or !(Test-Oodle $OodleDll)) {
+        throw 'This Oodle DLL could not be loaded by x64 Python. Use the DLL from an Unreal Engine 5.4 Windows installation.'
+    }
+} elseif (!(Test-Path -LiteralPath $codec -PathType Leaf) -or !(Test-Oodle $codec)) {
+    $OodleDll = Find-Oodle
+    if (!$OodleDll) {
+        throw 'No compatible Oodle DLL was found. Install Unreal Engine 5.4 through Epic Games Launcher, then run setup again. See README.md for the file path and -OodleDll.'
+    }
+}
+if ($OodleDll -and $OodleDll -ne $codec) {
+    Copy-Item -LiteralPath $OodleDll -Destination $codec -Force
+}
 $python = Join-Path $InstallDir '.venv/Scripts/python.exe'
 if (!(Test-Path -LiteralPath $python -PathType Leaf)) {
     & $PythonExe -m venv (Join-Path $InstallDir '.venv')
